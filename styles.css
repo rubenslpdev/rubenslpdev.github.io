@@ -563,12 +563,23 @@ WORKS
   height: 40px;
   border-radius: 50%;
   font-size: 1.5rem;
-  cursor: default;
-  pointer-events: none;
+  cursor: pointer;
+  pointer-events: auto;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--ff-corpo);
+  z-index: 1001;
+}
+
+.modal .modal-prev {
+  left: 2rem;
+  z-index: 1001;
+}
+
+.modal .modal-next {
+  right: 2rem;
+  z-index: 1001;
 }
 
 @media (max-width: 768px) {

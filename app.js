@@ -143,11 +143,34 @@ date.innerHTML = new Date().getFullYear();
 document.addEventListener('DOMContentLoaded', () => {
   const modal = document.getElementById('imageModal');
   const modalImg = modal ? modal.querySelector('.modal-image') : null;
+  const modalPrevBtn = modal ? modal.querySelector('.modal-prev') : null;
+  const modalNextBtn = modal ? modal.querySelector('.modal-next') : null;
+  
+  let currentModalImages = [];
+  let currentModalIndex = 0;
 
-  const openModal = (image) => {
+  const updateModalImage = () => {
+    if (!modalImg || !currentModalImages.length) return;
+    const img = currentModalImages[currentModalIndex];
+    modalImg.src = img.src;
+    modalImg.alt = img.alt;
+
+    if (modalPrevBtn && modalNextBtn) {
+      if (currentModalImages.length > 1) {
+        modalPrevBtn.style.display = 'flex';
+        modalNextBtn.style.display = 'flex';
+      } else {
+        modalPrevBtn.style.display = 'none';
+        modalNextBtn.style.display = 'none';
+      }
+    }
+  };
+
+  const openModal = (imagesArray, index) => {
     if (!modal || !modalImg) return;
-    modalImg.src = image.src;
-    modalImg.alt = image.alt;
+    currentModalImages = imagesArray;
+    currentModalIndex = index;
+    updateModalImage();
     modal.classList.add('active');
   };
 
@@ -155,6 +178,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!modal) return;
     modal.classList.remove('active');
     if (modalImg) modalImg.removeAttribute('src');
+    currentModalImages = [];
+    currentModalIndex = 0;
   };
 
   // Initialize all sliders
@@ -202,15 +227,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Clicar na imagem expande a respectiva imagem
-    images.forEach((image) => {
+    images.forEach((image, index) => {
       image.tabIndex = 0;
       image.setAttribute('role', 'button');
 
-      image.addEventListener('click', () => openModal(image));
+      image.addEventListener('click', () => openModal(images, index));
       image.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          openModal(image);
+          openModal(images, index);
         }
       });
     });
@@ -218,15 +243,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!modal) return;
 
-  // O botão de fechar é apenas uma referência visual
-  const modalClose = modal.querySelector('.modal-close');
-  if (modalClose) {
-    modalClose.setAttribute('tabindex', '-1');
-    modalClose.setAttribute('aria-hidden', 'true');
+  if (modalPrevBtn) {
+    modalPrevBtn.addEventListener('click', () => {
+      if (!currentModalImages.length) return;
+      currentModalIndex = (currentModalIndex - 1 + currentModalImages.length) % currentModalImages.length;
+      updateModalImage();
+    });
   }
 
-  // Clicar em qualquer lugar do modal fecha a imagem
-  modal.addEventListener('click', closeModal);
+  if (modalNextBtn) {
+    modalNextBtn.addEventListener('click', () => {
+      if (!currentModalImages.length) return;
+      currentModalIndex = (currentModalIndex + 1) % currentModalImages.length;
+      updateModalImage();
+    });
+  }
+
+  // O botão de fechar do modal
+  const modalClose = modal.querySelector('.modal-close');
+  if (modalClose) {
+    modalClose.addEventListener('click', closeModal);
+    modalClose.setAttribute('tabindex', '0');
+  }
 
   // Fecha também com a tecla Esc
   document.addEventListener('keydown', (event) => {
