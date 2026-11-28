@@ -174,19 +174,25 @@ document.addEventListener('DOMContentLoaded', () => {
       slides.style.transform = `translateX(-${currentSlide * 100}%)`;
     };
 
-    // Só inicializa as setas quando existem e há mais de uma imagem
-    if (prevBtn && totalSlides > 1) {
-      prevBtn.addEventListener('click', () => {
-        currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
-        updateSlider();
-      });
-    }
+    // Mostra ou oculta as setas com base na quantidade de imagens
+    if (prevBtn && nextBtn) {
+      if (totalSlides > 1) {
+        prevBtn.style.display = 'flex';
+        nextBtn.style.display = 'flex';
 
-    if (nextBtn && totalSlides > 1) {
-      nextBtn.addEventListener('click', () => {
-        currentSlide = (currentSlide + 1) % totalSlides;
-        updateSlider();
-      });
+        prevBtn.addEventListener('click', () => {
+          currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+          updateSlider();
+        });
+
+        nextBtn.addEventListener('click', () => {
+          currentSlide = (currentSlide + 1) % totalSlides;
+          updateSlider();
+        });
+      } else {
+        prevBtn.style.display = 'none';
+        nextBtn.style.display = 'none';
+      }
     }
 
     // O ícone de zoom é apenas uma referência visual
