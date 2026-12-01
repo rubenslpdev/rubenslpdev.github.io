@@ -95,39 +95,41 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /////////////////////////////////////////
-// Ver mais trabalhos recentes
+// Revelar os cards conforme aparecem na tela
 /////////////////////////////////////////
 
 document.addEventListener('DOMContentLoaded', () => {
-  const loadMoreBtn = document.querySelector('.works-more-btn');
-  if (!loadMoreBtn) return;
+  const cards = [...document.querySelectorAll('.cards-container .card')];
+  if (!cards.length) return;
 
-  const container = loadMoreBtn.closest('.section-container');
-  const allCards = [...container.querySelectorAll('.cards-container .card')];
-  const getHiddenCards = () => allCards.filter((card) => card.classList.contains('card--hidden'));
-
-  // Normaliza o estado inicial: os 4 primeiros cards sempre visíveis,
-  // independentemente da ordem em que foram escritos no HTML
-  allCards.forEach((card) => card.classList.remove('card--hidden', 'card--revealed'));
-  allCards.slice(4).forEach((card) => card.classList.add('card--hidden'));
-
-  const updateButtonVisibility = () => {
-    loadMoreBtn.closest('.works-more').style.display = getHiddenCards().length ? 'flex' : 'none';
+  const revealCard = (card) => {
+    card.classList.remove('card--reveal-pending');
+    card.classList.add('card--revealed');
   };
 
-  updateButtonVisibility();
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  loadMoreBtn.addEventListener('click', () => {
-    // Revela os próximos 4 cards, mantendo o botão enquanto houver mais
-    getHiddenCards()
-      .slice(0, 4)
-      .forEach((card) => {
-        card.classList.remove('card--hidden');
-        card.classList.add('card--revealed');
+  // Sem suporte ao IntersectionObserver: mantém todos os cards visíveis
+  if (!('IntersectionObserver' in window) || prefersReducedMotion) return;
+
+  // Esconde apenas via JS, para que os cards continuem visíveis sem JavaScript
+  cards.forEach((card) => card.classList.add('card--reveal-pending'));
+
+  const observer = new IntersectionObserver(
+    (entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        revealCard(entry.target);
+        currentObserver.unobserve(entry.target);
       });
+    },
+    {
+      threshold: 0.15,
+      rootMargin: '0px 0px -10% 0px',
+    }
+  );
 
-    updateButtonVisibility();
-  });
+  cards.forEach((card) => observer.observe(card));
 });
 
 /////////////////////////////////////////

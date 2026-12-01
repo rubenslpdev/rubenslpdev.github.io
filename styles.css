@@ -366,24 +366,7 @@ WORKS
   justify-content: space-around;
 }
 
-.works-more {
-  display: flex;
-  justify-content: center;
-  margin-top: 5rem;
-}
-
-.works-more-btn {
-  width: 100%;
-  max-width: 360px;
-  padding: 14px 32px;
-  font-size: 1.125rem;
-}
-
-.card.card--hidden,
-.cards-container .card:nth-child(n + 5):not(.card--revealed) {
-  display: none;
-}
-
+/* Cards revelados conforme entram na tela (ver app.js) */
 @keyframes cardReveal {
   from {
     opacity: 0;
@@ -393,6 +376,11 @@ WORKS
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+.card--reveal-pending {
+  opacity: 0;
+  transform: translateY(40px);
 }
 
 .card--revealed {
